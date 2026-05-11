@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoScraper v3.0 - Web Matrix Edition</title>
+    <style>
+        :root {
+            --matrix-green: #00ff41;
+            --matrix-dark: #0a0a0a;
+            --matrix-light: #1a1a1a;
+            --matrix-blue: #0088ff;
+            --matrix-purple: #9d00ff;
+            --matrix-red: #ff4444;
+            --matrix-orange: #ffaa00;
+        }
+
+        body {
+            background-color: var(--matrix-dark);
+            color: var(--matrix-green);
+            font-family: 'Consolas', 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--matrix-green);
+            font-family: 'Arial Black', sans-serif;
+            text-align: center;
+            text-shadow: 0 0 10px var(--matrix-green);
+            margin-bottom: 5px;
+        }
+
+        h3 {
+            color: var(--matrix-blue);
+            text-align: center;
+            margin-top: 0;
+            font-weight: normal;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--matrix-light);
+            border: 1px solid var(--matrix-green);
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+        }
+
+        .panels {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel label {
+            color: var(--matrix-green);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        textarea, input, select {
+            background: #111;
+            color: var(--matrix-green);
+            border: 1px solid var(--matrix-green);
+            padding: 10px;
+            font-family: 'Consolas', monospace;
+            resize: vertical;
+        }
+        
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 5px var(--matrix-green);
+        }
+
+        .settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            background: #111;
+            padding: 15px;
+            border: 1px solid #333;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .setting-item label {
+            color: var(--matrix-blue);
+            font-size: 0.9em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #222;
+            color: var(--matrix-green);
+            border: 2px solid var(--matrix-green);
+            padding: 10px 20px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--matrix-green);
+            color: var(--matrix-dark);
+            box-shadow: 0 0 10px var(--matrix-green);
+        }
+
+        button:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        button.btn-blue { border-color: var(--matrix-blue); color: var(--matrix-blue); }
+        button.btn-blue:hover:not(:disabled) { background: var(--matrix-blue); color: #000; box-shadow: 0 0 10px var(--matrix-blue); }
+
+        button.btn-red { border-color: var(--matrix-red); color: var(--matrix-red); }
+        button.btn-red:hover:not(:disabled) { background: var(--matrix-red); color: #000; box-shadow: 0 0 10px var(--matrix-red); }
+
+        button.btn-purple { border-color: var(--matrix-purple); color: var(--matrix-purple); }
+        button.btn-purple:hover:not(:disabled) { background: var(--matrix-purple); color: #fff; box-shadow: 0 0 10px var(--matrix-purple); }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #111;
+            padding: 10px 20px;
+            border: 1px solid #333;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            font-weight: bold;
+        }
+
+        #console {
+            background: #000;
+            color: var(--matrix-green);
+            border: 2px solid #333;
+            height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 0.9em;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        .log-info { color: var(--matrix-blue); }
+        .log-success { color: var(--matrix-green); }
+        .log-warning { color: var(--matrix-orange); }
+        .log-error { color: var(--matrix-red); }
+
+        .status-bar {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--matrix-blue);
+            font-size: 0.9em;
+        }
+
+        .indicator {
+            color: var(--matrix-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>POLAT ALEMDAR WEB TOOL</h1>
+    <h3>YANDEX MAPS DATA EXTRACTION MATRIX</h3>
+
+    <div class="container">
+        
+        <div class="panels">
+            <div class="panel">
+                <label>KEYWORDS MATRIX</label>
+                <textarea id="keywords" rows="8">CAFE
+RESTAURANT
+SHOP
+PHARMACY</textarea>
+            </div>
+            <div class="panel">
+                <label>LOCATIONS MATRIX</label>
+                <textarea id="locations" rows="8">MOSCOW
+ST PETERSBURG</textarea>
+            </div>
+        </div>
+
+        <div class="settings">
+            <div class="setting-item">
+                <label>Scraping Speed (1-5):</label>
+                <input type="number" id="speed" min="1" max="5" value="3" style="width: 60px;">
+            </div>
+            <div class="setting-item">
+                <label>Max Shops per Search:</label>
+                <input type="number" id="max_shops" value="200" style="width: 60px;">
+            </div>
+            <div class="setting-item">
+                <label>Scroll Attempts:</label>
+                <input type="number" id="scroll_attempts" value="8" style="width: 60px;">
+            </div>
+            <div class="setting-item">
+                <label>Headless Mode:</label>
+                <input type="checkbox" id="headless" checked>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="btn-start" onclick="startScraping()">▶️ INITIATE SCRAPE</button>
+            <button id="btn-pause" onclick="pauseScraping()" class="btn-blue" disabled>⏸️ PAUSE MATRIX</button>
+            <button id="btn-stop" onclick="stopScraping()" class="btn-red" disabled>⏹️ TERMINATE</button>
+            <button id="btn-export-csv" onclick="exportData('csv')" class="btn-purple" disabled>💾 EXPORT CSV</button>
+            <button id="btn-export-json" onclick="exportData('json')" class="btn-purple" disabled>📁 EXPORT JSON</button>
+            <button onclick="clearConsole()">🗑️ CLEAR CONSOLE</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item" style="color: var(--matrix-green);" id="stat-total">TOTAL ENTRIES: 0</div>
+            <div class="stat-item" style="color: var(--matrix-blue);" id="stat-status">STATUS: IDLE</div>
+            <div class="stat-item" style="color: var(--matrix-purple);" id="stat-msg">AWAITING COMMANDS</div>
+        </div>
+
+        <div id="console"></div>
+
+        <div class="status-bar">
+            <span id="status-text">MATRIX INITIALIZED - WEB EDITION</span>
+            <span class="indicator" id="status-indicator">● SYSTEM READY</span>
+        </div>
+
+    </div>
+
+    <script>
+        let currentJobId = null;
+        let pollInterval = null;
+        let lastLogIndex = 0;
+
+        function logToConsole(message, type="info") {
+            const consoleEl = document.getElementById('console');
+            const span = document.createElement('span');
+            span.className = 'log-' + type;
+            span.textContent = message + '\n';
+            consoleEl.appendChild(span);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+        }
+
+        function updateUIState(state) {
+            const btnStart = document.getElementById('btn-start');
+            const btnPause = document.getElementById('btn-pause');
+            const btnStop = document.getElementById('btn-stop');
+            const exportCsv = document.getElementById('btn-export-csv');
+            const exportJson = document.getElementById('btn-export-json');
+
+            if (state === 'running') {
+                btnStart.disabled = true;
+                btnPause.disabled = false;
+                btnPause.textContent = "⏸️ PAUSE MATRIX";
+                btnStop.disabled = false;
+                exportCsv.disabled = true;
+                exportJson.disabled = true;
+                document.getElementById('status-indicator').style.color = "var(--matrix-blue)";
+                document.getElementById('status-indicator').textContent = "● SYSTEM ACTIVE";
+            } else if (state === 'paused') {
+                btnStart.disabled = true;
+                btnPause.disabled = false;
+                btnPause.textContent = "▶️ RESUME MATRIX";
+                btnStop.disabled = false;
+                document.getElementById('status-indicator').style.color = "var(--matrix-orange)";
+                document.getElementById('status-indicator').textContent = "● MATRIX PAUSED";
+            } else if (state === 'idle' || state === 'completed' || state === 'stopped' || state === 'failed') {
+                btnStart.disabled = false;
+                btnPause.disabled = true;
+                btnPause.textContent = "⏸️ PAUSE MATRIX";
+                btnStop.disabled = true;
+                exportCsv.disabled = false;
+                exportJson.disabled = false;
+                
+                let color = "var(--matrix-green)";
+                let txt = "● SYSTEM READY";
+                if(state === 'failed') { color = "var(--matrix-red)"; txt = "● SYSTEM ERROR"; }
+                if(state === 'stopped') { color = "var(--matrix-red)"; txt = "● SYSTEM TERMINATED"; }
+                
+                document.getElementById('status-indicator').style.color = color;
+                document.getElementById('status-indicator').textContent = txt;
+            }
+        }
+
+        async function startScraping() {
+            const keywords = document.getElementById('keywords').value.split('\n').filter(k => k.trim() !== '');
+            const locations = document.getElementById('locations').value.split('\n').filter(l => l.trim() !== '');
+            const speed = parseInt(document.getElementById('speed').value) || 3;
+            const maxShops = parseInt(document.getElementById('max_shops').value) || 200;
+            const scrollAttempts = parseInt(document.getElementById('scroll_attempts').value) || 8;
+            const headless = document.getElementById('headless').checked;
+
+            if (keywords.length === 0 || locations.length === 0) {
+                logToConsole("[ERROR] Please provide keywords and locations.", "error");
+                return;
+            }
+
+            clearConsole();
+            logToConsole("INITIALIZING SCRAPE MATRIX...", "info");
+            updateUIState('running');
+            lastLogIndex = 0;
+
+            try {
+                const response = await fetch('/api/jobs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        keywords: keywords,
+                        locations: locations,
+                        speed: speed,
+                        max_shops: maxShops,
+                        scroll_attempts: scrollAttempts,
+                        headless: headless,
+                        scroll_delay: 1.2
+                    })
+                });
+                
+                const data = await response.json();
+                currentJobId = data.job_id;
+                
+                if (pollInterval) clearInterval(pollInterval);
+                pollInterval = setInterval(pollJobStatus, 1000);
+                
+            } catch (err) {
+                logToConsole("CRITICAL ERROR: Failed to start job - " + err.message, "error");
+                updateUIState('idle');
+            }
+        }
+
+        async function pollJobStatus() {
+            if (!currentJobId) return;
+
+            try {
+                const response = await fetch(`/api/jobs/${currentJobId}?last_log_index=${lastLogIndex}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    logToConsole(data.error, "error");
+                    clearInterval(pollInterval);
+                    updateUIState('idle');
+                    return;
+                }
+
+                // Append new logs
+                data.logs.forEach(log => {
+                    logToConsole(log.message, log.type);
+                });
+                lastLogIndex = data.next_log_index;
+
+                // Update stats
+                document.getElementById('stat-total').textContent = `TOTAL ENTRIES: ${data.total_shops}`;
+                document.getElementById('stat-status').textContent = `STATUS: ${data.status.toUpperCase()}`;
+                if(data.status_text) {
+                    document.getElementById('stat-msg').textContent = data.status_text;
+                    document.getElementById('status-text').textContent = data.status_text;
+                }
+
+                if (['completed', 'stopped', 'failed'].includes(data.status)) {
+                    clearInterval(pollInterval);
+                    updateUIState(data.status);
+                    logToConsole(`\nJOB ${data.status.toUpperCase()}`, data.status === 'failed' ? 'error' : 'success');
+                    if (data.total_shops > 0) {
+                        logToConsole("DATA READY FOR EXPORT.", "success");
+                        document.getElementById('btn-export-csv').disabled = false;
+                        document.getElementById('btn-export-json').disabled = false;
+                    }
+                }
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function pauseScraping() {
+            if (!currentJobId) return;
+            const btnPause = document.getElementById('btn-pause');
+            
+            const action = btnPause.textContent.includes("PAUSE") ? "pause" : "resume";
+            
+            try {
+                await fetch(`/api/jobs/${currentJobId}/${action}`, { method: 'POST' });
+                if(action === "pause") {
+                    updateUIState('paused');
+                } else {
+                    updateUIState('running');
+                }
+            } catch (err) {
+                logToConsole("Error changing state: " + err.message, "error");
+            }
+        }
+
+        async function stopScraping() {
+            if (!currentJobId) return;
+            try {
+                await fetch(`/api/jobs/${currentJobId}/stop`, { method: 'POST' });
+                logToConsole("TERMINATION SEQUENCE INITIATED...", "warning");
+                document.getElementById('btn-stop').disabled = true;
+            } catch (err) {
+                logToConsole("Error stopping job: " + err.message, "error");
+            }
+        }
+
+        async function exportData(format) {
+            if (!currentJobId) return;
+            try {
+                const response = await fetch(`/api/jobs/${currentJobId}/export/${format}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    logToConsole(`FILE EXPORTED SUCCESSFULLY. DOWNLOADING...`, "success");
+                    window.location.href = data.download_url;
+                } else {
+                    logToConsole(data.error || "Export failed", "error");
+                }
+            } catch (err) {
+                logToConsole("Export error: " + err.message, "error");
+            }
+        }
+    </script>
+</body>
+</html>
